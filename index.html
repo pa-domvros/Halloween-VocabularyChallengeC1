@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<style id="fix-single-sentence">
+/* === Single sentence + smaller font override === */
+#current-question{
+  display: block !important;
+  text-align: left !important;
+  font-size: clamp(14px, 1.5vw, 18px) !important;
+  line-height: 1.32 !important;
+  white-space: normal !important;
+  min-height: auto !important;
+  align-items: normal !important;
+  justify-content: flex-start !important;
+}
+#current-question .highlight{
+  display: inline !important;
+  font-weight: 800;
+}
+/* Keep all parts inline */
+#current-question input, 
+#current-question .gap, 
+#current-question span, 
+#current-question em, 
+#current-question strong{
+  display: inline !important;
+  vertical-align: baseline;
+}
+</style>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thematic Vocabulary Challenge - EFL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <style>
+        /* General Styles for the Smartboard */
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background-color: #2b0040;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            overflow-x: hidden;
+            min-height: 100vh;
+            box-sizing: border-box;
+            position: relative;
+        }
+        
+        /* Floating Emojis Animation */
+        .emoji {
+            position: absolute;
+            font-size: 2.5em;
+            animation: float-up-down linear infinite;
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        /* Define the floating path */
+        @keyframes float-up-down {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+            50% { transform: translateY(-30px) rotate(5deg); opacity: 1; }
+            100% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+        }
+
+        /* Specific positioning and speed for each emoji */
+        #e1 { top: 5%; left: 10%; animation-duration: 4s; }
+        #e2 { bottom: 15%; right: 5%; animation-duration: 5s; animation-delay: 0.5s; }
+        #e3 { top: 30%; right: 15%; animation-duration: 6s; animation-delay: 1s; }
+        #e4 { bottom: 5%; left: 20%; animation-duration: 4.5s; animation-delay: 1.5s; }
+
+
+        /* Header and Game Info */
+        header {
+            width: 95%;
+            text-align: center;
+            margin-bottom: 15px;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 2.8em;
+            text-shadow: 2px 2px 0 #000;
+            margin-bottom: 10px;
+        }
+
+        #game-info {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: white;
+            padding: 8px 15px;
+            background: #e74c3c;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: nowrap;
+        }
+
+        #game-info span {
+            flex-basis: 33%; 
+            text-align: center;
+        }
+        #current-team-name {
+            text-align: right;
+        }
+
+
+        /* Question Display Area */
+        #question-area {
+            background-color: #f7dc6f;
+            border: 4px solid #27ae60;
+            padding: 15px;
+            margin-bottom: 25px;
+            width: 85%;
+            border-radius: 12px;
+            text-align: center;
+            box-sizing: border-box;
+            margin-left: auto;
+            margin-right: auto;
+            z-index: 10;
+        }
+
+        #current-question {
+            /* FINAL FIX: Reduced font size to 1.7em */
+            font-size: 1.7em; 
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 12px;
+            min-height: 120px; 
+            display: flex;
+            align-items: center; 
+            justify-content: center; 
+            line-height: 1.3;
+            text-align: center; /* Ensures central alignment */
+            white-space: normal;
+        }
+        
+        /* CSS Class for the Bold Words that Replaces <strong> */
+        .highlight {
+            font-weight: 900;
+            color: #4a235a;
+        }
+
+        .question-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .question-buttons button {
+            padding: 12px 25px;
+            font-size: 1.3em;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .question-buttons button:hover {
+            background-color: #2980b9;
+        }
+
+        #reveal-answer-button {
+            background-color: #9b59b6;
+        }
+
+        #reveal-answer-button:hover {
+            background-color: #8e44ad;
+        }
+
+        #hear-word-button {
+            background-color: #f1c40f; 
+            color: #2c3e50;
+        }
+
+        #hear-word-button:hover {
+            background-color: #f39c12;
+        }
+
+        #answer-display {
+            margin-top: 10px;
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #e74c3c;
+            display: none;
+        }
+
+        /* Monsters Container */
+        #monsters-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-evenly; 
+            gap: 15px;
+            width: 98%;
+            margin-bottom: 25px;
+            z-index: 10;
+        }
+
+        /* Single Monster Card */
+        .monster-card {
+            background-color: white;
+            border: 3px solid #7f8c8d;
+            border-radius: 9px;
+            padding: 8px;
+            width: 190px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+        }
+
+        .monster-card h2 {
+            font-size: 1.6em;
+            color: #8e44ad;
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+
+        .monster-image {
+            width: 90px;
+            height: auto;
+            transition: width 0.3s ease-in-out;
+            display: block;
+            margin: 0 auto;
+            min-width: 50px;
+        }
+
+        .score-buttons {
+            margin-top: 12px;
+        }
+
+        .score-buttons button {
+            padding: 12px 20px;
+            margin: 0 8px;
+            font-size: 1.8em;
+            font-weight: bold;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .score-buttons button:active {
+            transform: scale(0.95);
+        }
+
+        .plus-btn {
+            background-color: #2ecc71;
+            color: white;
+        }
+
+        .minus-btn {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 20px;
+            font-size: 1.1em;
+            color: #4a235a;
+            font-weight: bold;
+            padding: 8px;
+            border-top: 2px solid #4a235a;
+            width: 90%;
+            text-align: center;
+            z-index: 10;
+        }
+        
+        /* Ensure the final link stands out */
+        #question-area a {
+            font-weight: 900;
+            text-decoration: underline;
+        }
+
+        /* Current Team Highlight */
+        .current-team {
+            border: 4px solid gold !important;
+            box-shadow: 0 0 15px gold;
+        }
+    </style>
+</head>
+<body>
+    <div id="e1" class="emoji">👻</div>
+    <div id="e2" class="emoji">🎃</div>
+    <div id="e3" class="emoji">🕸️</div>
+    <div id="e4" class="emoji">🦇</div>
+
+    <audio id="thankYouSound" src="thankyou.mp3" preload="auto"></audio>
+    <audio id="ohNoSound" src="ohno.mp3" preload="auto"></audio>
+
+    <header>
+        <h1>Thematic Vocabulary Challenge! 📚👹</h1>
+        <div id="game-info">
+            <span id="round-display" style="text-align: left;">Round 1</span>
+            <span id="question-display">Question 1 / 12</span>
+            <span id="current-team-name">Current Team: <strong>Team 1</strong></span>
+        </div>
+    </header>
+
+    <main>
+        <div id="question-area">
+            <div id="current-question">Click 'Next Question' to start the game!</div>
+            <div id="answer-display"></div>
+            <div class="question-buttons">
+                <button id="next-button">Next Question</button>
+                <button id="hear-word-button">🔊 Hear Word</button>
+                <button id="reveal-answer-button">Reveal Answer</button>
+            </div>
+        </div>
+
+        <div id="monsters-container">
+            </div>
+    </main>
+
+    <footer>
+        <p>🎃🧙 Created by Panagiotis Domvros, English and Drama Teacher, All Rights Reserved 🧙🎃</p>
+    </footer>
+
+    <script>
+        // --- Game Configuration ---
+        const NUM_TEAMS = 6;
+        const MAX_ROUNDS = 18; // 18 categories
+        const QUESTIONS_PER_ROUND = 12;
+        const TOTAL_QUESTIONS = MAX_ROUNDS * QUESTIONS_PER_ROUND; // 216 questions
+        const INITIAL_SIZE = 90;
+        const SIZE_INCREMENT = 12;
+        const BRITISH_VOICE_LANG = 'en-GB'; 
+
+        // Images from the latest set
+        const MONSTER_IMAGES = [
+            "m1.png", "m2.png", "m3.png", "m4.png", "m5.png", "m6.png"
+        ];
+        
+        // Helper function to apply the highlight class to words
+        function h(word) {
+            return `&nbsp;<span class="highlight">${word}</span>`;
+        }
+        
+        // Helper function to format the gap and choices
+        function gap(choices) {
+            // FIX: Ensure parenthesis is IMMEDIATELY after the gap.
+            return `${h('___')}(${choices})`;
+        }
+        
+        // --- Web Speech API Variables ---
+        const synth = window.speechSynthesis;
+        let britishVoice = null;
+        let currentAnswerWord = ""; 
+        
+        // Function to find a British voice on load
+        function loadVoices() {
+            const voices = synth.getVoices();
+            britishVoice = voices.find(voice => voice.lang === BRITISH_VOICE_LANG && (voice.name.includes('UK') || voice.name.includes('England')) && voice.name.includes('Male')) ||
+                           voices.find(voice => voice.lang === BRITISH_VOICE_LANG) || 
+                           voices[0];
+        }
+
+        // Load voices initially and listen for voice list update
+        loadVoices();
+        if (synth.onvoiceschanged !== undefined) {
+            synth.onvoiceschanged = loadVoices;
+        }
+
+        /**
+         * Reads the current answer word using the Web Speech API.
+         */
+        function readQuestion() {
+            if (currentAnswerWord === "" || !synth) return;
+
+            synth.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(currentAnswerWord);
+            utterance.lang = BRITISH_VOICE_LANG;
+// Force correct verb pronunciations for ambiguous words
+const SPEECH_OVERRIDES = {
+  delegate: "to delegate" // forces the verb reading (/DEL-uh-gate/)
+  // add more later, e.g. record: "to record", present: "to present"
+};
+
+            if (britishVoice) {
+                utterance.voice = britishVoice;
+            }
+            utterance.rate = 0.85; 
+            synth.speak(utterance);
+        }
+
+        // --- Question Bank (216 B2 Vocabulary Questions) ---
+        // Questions are themed by the 18 categories provided by the user.
+        // FIX: The gap() helper function is now used to ensure correct parenthesis placement.
+        const QUESTIONS = [
+            // Round 1: Collaboration & School Life
+            { round: 1, category: "Collaboration & School Life", question: `The team decided to ${gap('assign / delegate')} the task to the most experienced member.`, answer: "delegate" },
+            { round: 1, category: "Collaboration & School Life", question: `We reached a ${gap('consensus / disparity')} after hours of discussion, meaning everyone agreed.`, answer: "consensus" },
+            { round: 1, category: "Collaboration & School Life", question: `You must ${gap('submit / compromise')} the project report by Friday at 5 PM.`, answer: "submit" },
+            { round: 1, category: "Collaboration & School Life", question: `The two sides finally found a ${gap('compromise / mandate')} regarding the meeting time.`, answer: "compromise" },
+            { round: 1, category: "Collaboration & School Life", question: `The project manager stressed the importance of ${gap('synergy / solitude')} in meeting the deadline.`, answer: "synergy" },
+            { round: 1, category: "Collaboration & School Life", question: `He showed great ${gap('initiative / compliance')} by starting the research without being asked.`, answer: "initiative" },
+            { round: 1, category: "Collaboration & School Life", question: `The director provided detailed ${gap('feedback / gossip')} to help improve the presentation.`, answer: "feedback" },
+            { round: 1, category: "Collaboration & School Life", question: `To maintain a good ${gap('rapport / hierarchy')}, team members must communicate openly.`, answer: "rapport" },
+            { round: 1, category: "Collaboration & School Life", question: `We need to ${gap('streamline / complicate')} our workflow to save time and resources.`, answer: "streamline" },
+            { round: 1, category: "Collaboration & School Life", question: `After the error, the manager emphasized staff ${gap('accountability / autonomy')} for the results.`, answer: "accountability" },
+            { round: 1, category: "Collaboration & School Life", question: `The ${gap('deadline / timeline')} for the essay submission is strictly midnight tonight.`, answer: "deadline" },
+            { round: 1, category: "Collaboration & School Life", question: `The student refused to ${gap('share / hoard')} his notes with his classmates.`, answer: "share" },
+
+            // Round 2: Migration & Interculturality
+            { round: 2, category: "Migration & Interculturality", question: `The region saw a massive ${gap('migration / consumption')} of people following the drought.`, answer: "migration" },
+            { round: 2, category: "Migration & Interculturality", question: `She applied for ${gap('asylum / residency')} after fleeing persecution in her home country.`, answer: "asylum" },
+            { round: 2, category: "Migration & Interculturality", question: `The government has programs to help new arrivals ${gap('integrate / isolate')} into society.`, answer: "integrate" },
+            { round: 2, category: "Migration & Interculturality", question: `A lot of work is needed to break down ${gap('prejudice / synergy')} against immigrants.`, answer: "prejudice" },
+            { round: 2, category: "Migration & Interculturality", question: `The war led to the mass ${gap('displacement / resettlement')} of families from the border area.`, answer: "displacement" },
+            { round: 2, category: "Migration & Interculturality", question: `Promoting ${gap('inclusion / segregation')} in the workplace is vital for different perspectives.`, answer: "inclusion" },
+            { round: 2, category: "Migration & Interculturality", question: `They hope to ${gap('resettle / travel')} in Canada permanently next year.`, answer: "resettle" },
+            { round: 2, category: "Migration & Interculturality", question: `The city's vibrant food scene is a result of ${gap('cultural diffusion / urbanization')} over decades.`, answer: "cultural diffusion" },
+            { round: 2, category: "Migration & Interculturality", question: `The entire ${gap('diaspora / minority')} gathered to celebrate the holiday.`, answer: "diaspora" },
+            { round: 2, category: "Migration & Interculturality", question: `The country struggles with ${gap('xenophobia / hospitality')} towards all foreign workers.`, answer: "xenophobia" },
+            { round: 2, category: "Migration & Interculturality", question: `The political ${gap('refugee / national')} must address the immediate needs of the refugees.`, answer: "refugee" },
+            { round: 2, category: "Migration & Interculturality", question: `A ${gap('diverse / uniform')} and welcoming environment benefits everyone.`, answer: "diverse" },
+
+            // Round 3: Public Service, Volunteering & Duty
+            { round: 3, category: "Public Service, Volunteering & Duty", question: `The nurse was ${gap('on duty / available')} and could not leave the hospital.`, answer: "on duty" },
+            { round: 3, category: "Public Service, Volunteering & Duty", question: `The ${gap('first responder / manager')} was praised for his swift and brave action in the fire.`, answer: "first responder" },
+            { round: 3, category: "Public Service, Volunteering & Duty", question: `The police ${gap('dispatched / delayed')} all available units to the accident scene.`, answer: "dispatched" },
+            { round: 3, category: "Public Service, Volunteering & Duty", question: `All staff must adhere strictly to the established ${gap('protocol / whim')}.`, answer: "protocol" },
+            { round: 3, category: "Public Service, Volunteering & Duty", question: `The new environmental law has a strict ${gap('mandate / suggestion')} from the government.`, answer: "mandate" },
+            { round: 3, category: "Public Service, Volunteering & Duty", question: `The job requires ${gap('rigorous / casual')} training and background checks.`, answer: "rigorous" },
+            { round: 3, category: "Public Service, Volunteering & Duty", question: `It is your ${gap('civic / personal')} duty to vote in the upcoming local election.`, answer: "civic" },
+            { round: 3, category: "Public Service, Volunteering & Duty", question: `The committee reviewed the ${gap('ethics / finances')} issues related to the use of public funds.`, answer: "ethics" },
+            { round: 3, category: "Public Service, Volunteering & Duty", question: `The city accepted ${gap('liability / profit')} for damages caused by the faulty system.`, answer: "liability" },
+            { round: 3, category: "Public Service, Volunteering & Duty", question: `The training prepared them for every kind of large-scale ${gap('emergency / routine')}.`, answer: "emergency" },
+            { round: 3, category: "Public Service, Volunteering & Duty", question: `The government is responsible for the public ${gap('welfare / income')} of its citizens.`, answer: "welfare" },
+            { round: 3, category: "Public Service, Volunteering & Duty", question: `The professor was granted ${gap('tenure / employment')} after years of successful teaching.`, answer: "tenure" },
+
+            // Round 4: Art, Artists & Aesthetics
+            { round: 4, category: "Art, Artists & Aesthetics", question: `The artist captured the subject's face in a detailed ${gap('portrait / landscape')}.`, answer: "portrait" },
+            { round: 4, category: "Art, Artists & Aesthetics", question: `His distinctive ${gap('brushstroke / colour')} makes his paintings instantly recognizable.`, answer: "brushstroke" },
+            { round: 4, category: "Art, Artists & Aesthetics", question: `Using linear ${gap('perspective / symbolism')} made the scene look three-dimensional.`, answer: "perspective" },
+            { round: 4, category: "Art, Artists & Aesthetics", question: `Wealthy families often provided ${gap('patronage / criticism')} to struggling artists.`, answer: "patronage" },
+            { round: 4, category: "Art, Artists & Aesthetics", question: `The dove is a common ${gap('symbolism / technique')} for peace and hope.`, answer: "symbolism" },
+            { round: 4, category: "Art, Artists & Aesthetics", question: `Her ${gap('critique / display')} of modern art helped define her reputation.`, answer: "critique" },
+            { round: 4, category: "Art, Artists & Aesthetics", question: `The museum is hosting an ${gap('exhibit / canvas')} of Roman sculptures next month.`, answer: "exhibit" },
+            { round: 4, category: "Art, Artists & Aesthetics", question: `The work was considered ${gap('avant-garde / traditional')} when it was first created in the 1920s.`, answer: "avant-garde" },
+            { round: 4, category: "Art, Artists & Aesthetics", question: `The painter excelled in the ${gap('genre / method')} of still life.`, answer: "genre" },
+            { round: 4, category: "Art, Artists & Aesthetics", question: `The ${gap('composition / sketch')} was carefully arranged to guide the viewer's eye.`, answer: "composition" },
+            { round: 4, category: "Art, Artists & Aesthetics", question: `The ${gap('curator / painter')} decided where to place the newest acquisition in the gallery.`, answer: "curator" },
+            { round: 4, category: "Art, Artists & Aesthetics", question: `The piece was so ${gap('abstract / realistic')} that it was hard to identify any real objects.`, answer: "abstract" },
+
+            // Round 5: Literature & Society
+            { round: 5, category: "Literature & Society", question: `The main ${gap('protagonist / antagonist')} of the novel was a young orphan named Pip.`, answer: "protagonist" },
+            { round: 5, category: "Literature & Society", question: `The play used clever ${gap('satire / prose')} to mock the politicians of the day.`, answer: "satire" },
+            { round: 5, category: "Literature & Society", question: `Victorian society had strict rules of ${gap('etiquette / dialogue')} regarding dinner parties.`, answer: "etiquette" },
+            { round: 5, category: "Literature & Society", question: `The book provides a personal ${gap('memoir / textbook')} of her time serving in the military.`, answer: "memoir" },
+            { round: 5, category: "Literature & Society", question: `Jane Austen's books often depict the elaborate rituals of ${gap('courtship / divorce')}.`, answer: "courtship" },
+            { round: 5, category: "Literature & Society", question: `The editor tried to remove personal ${gap('bias / fact')} from the news report.`, answer: "bias" },
+            { round: 5, category: "Literature & Society", question: `The central ${gap('narrative / footnote')} of the story was loss and redemption.`, answer: "narrative" },
+            { round: 5, category: "Literature & Society", question: `The story served as an ${gap('allegory / biography')} for the dangers of unchecked capitalism.`, answer: "allegory" },
+            { round: 5, category: "Literature & Society", question: `The recurring ${gap('motif / chapter')} of rain often signalled tragedy in the book.`, answer: "motif" },
+            { round: 5, category: "Literature & Society", question: `Unlike poetry, novels are typically written in ${gap('prose / verse')}.`, answer: "prose" },
+            { round: 5, category: "Literature & Society", question: `The ${gap('anthology / index')} contained poems from ten different contemporary writers.`, answer: "anthology" },
+            { round: 5, category: "Literature & Society", question: `The book was criticized for its overly romantic ${gap('sentiment / objectivity')}.`, answer: "sentiment" },
+
+            // Round 6: Animal Welfare & Biodiversity
+            { round: 6, category: "Animal Welfare & Biodiversity", question: `The company guarantees its cosmetics are ${gap('cruelty-free / synthetic')}.`, answer: "cruelty-free" },
+            { round: 6, category: "Animal Welfare & Biodiversity", question: `Many birds hatched in ${gap('captivity / sanctuary')} fail to survive when released into the wild.`, answer: "captivity" },
+            { round: 6, category: "Animal Welfare & Biodiversity", question: `The area was declared a ${gap('sanctuary / zoo')} for injured sea turtles.`, answer: "sanctuary" },
+            { round: 6, category: "Animal Welfare & Biodiversity", question: `The giant panda remains an ${gap('endangered / abundant')} species despite conservation efforts.`, answer: "endangered" },
+            { round: 6, category: "Animal Welfare & Biodiversity", question: `The organization focuses on improving the general ${gap('welfare / profit')} of farm animals.`, answer: "welfare" },
+            { round: 6, category: "Animal Welfare & Biodiversity", question: `Destroying the forest means loss of ${gap('habitat / captivity')} for hundreds of species.`, answer: "habitat" },
+            { round: 6, category: "Animal Welfare & Biodiversity", question: `International ${gap('conservation / consumption')} efforts are needed to save the rainforests.`, answer: "conservation" },
+            { round: 6, category: "Animal Welfare & Biodiversity", question: `We must protect the ${gap('biodiversity / uniformity')} of the planet for future generations.`, answer: "biodiversity" },
+            { round: 6, category: "Animal Welfare & Biodiversity", question: `Illegal ${gap('poaching / hunting')} has severely reduced the elephant population.`, answer: "poaching" },
+            { round: 6, category: "Animal Welfare & Biodiversity", question: `Every species plays a role in maintaining the balance of the ${gap('ecosystem / planet')}.`, answer: "ecosystem" },
+            { round: 6, category: "Animal Welfare & Biodiversity", question: `The new dam made the river less ${gap('viable / profitable')} for fish spawning.`, answer: "viable" },
+            { round: 6, category: "Animal Welfare & Biodiversity", question: `The new law introduced stricter ${gap('ethical / commercial')} standards for livestock farming.`, answer: "ethical" },
+
+            // Round 7: Fashion, Consumerism & Sustainability
+            { round: 7, category: "Fashion, Consumerism & Sustainability", question: `${gap('Fast fashion / Slow design')} is characterized by cheap materials and rapid turnover.`, answer: "Fast fashion" },
+            { round: 7, category: "Fashion, Consumerism & Sustainability", question: `Working conditions for the ${gap('garment worker / designer')} were often extremely poor.`, answer: "garment worker" },
+            { round: 7, category: "Fashion, Consumerism & Sustainability", question: `Most discarded clothes end up polluting the local ${gap('landfill / recycle bin')}.`, answer: "landfill" },
+            { round: 7, category: "Fashion, Consumerism & Sustainability", question: `She learned to ${gap('upcycle / dispose')} old denim into new bags and accessories.`, answer: "upcycle" },
+            { round: 7, category: "Fashion, Consumerism & Sustainability", question: `We need to trace every step of the ${gap('supply chain / distribution')} to ensure ethical labor.`, answer: "supply chain" },
+            { round: 7, category: "Fashion, Consumerism & Sustainability", question: `The brand committed to ${gap('ethical sourcing / mass production')} materials from fair-trade farms.`, answer: "ethical sourcing" },
+            { round: 7, category: "Fashion, Consumerism & Sustainability", question: `The ${gap('disposable / durable')} culture encourages buying cheap items and throwing them away.`, answer: "disposable" },
+            { round: 7, category: "Fashion, Consumerism & Sustainability", question: `The factory is trying to reduce its ${gap('carbon footprint / profit margin')} by using solar power.`, answer: "carbon footprint" },
+            { round: 7, category: "Fashion, Consumerism & Sustainability", question: `Hemp is considered a highly ${gap('biodegradable / synthetic')} fabric because it breaks down quickly.`, answer: "biodegradable" },
+            { round: 7, category: "Fashion, Consumerism & Sustainability", question: `The factory uses only sustainable ${gap('textile / material')} for its new clothing line.`, answer: "textile" },
+            { round: 7, category: "Fashion, Consumerism & Sustainability", question: `Excessive ${gap('consumption / saving')} is putting a strain on global resources.`, answer: "consumption" },
+            { round: 7, category: "Fashion, Consumerism & Sustainability", question: `Her clothes always reflect the latest street ${gap('trend / staple')}.`, answer: "trend" },
+
+            // Round 8: Media, Social Media & Digital Citizenship
+            { round: 8, category: "Media, Social Media & Digital Citizenship", question: `Misinformation can ${gap('go viral / remain local')} across platforms very quickly.`, answer: "go viral" },
+            { round: 8, category: "Media, Social Media & Digital Citizenship", question: `The journalist worked to ${gap('verify / propagate')} the claims before publishing the story.`, answer: "verify" },
+            { round: 8, category: "Media, Social Media & Digital Citizenship", question: `She curated her social media ${gap('feed / browser')} to reflect her interests.`, answer: "feed" },
+            { round: 8, category: "Media, Social Media & Digital Citizenship", question: `The company faced accusations of manipulating its search ${gap('algorithm / metadata')}.`, answer: "algorithm" },
+            { round: 8, category: "Media, Social Media & Digital Citizenship", question: `Protecting your digital ${gap('footprint / landscape')} is crucial for future employment.`, answer: "footprint" },
+            { round: 8, category: "Media, Social Media & Digital Citizenship", question: `We need strict laws against online ${gap('harassment / marketing')} and abuse.`, answer: "harassment" },
+            { round: 8, category: "Media, Social Media & Digital Citizenship", question: `It is important to teach students about ${gap('digital citizenship / social media')} before they go online.`, answer: "digital citizenship" },
+            { round: 8, category: "Media, Social Media & Digital Citizenship", question: `The site was removed due to ${gap('cyberbullying / discussion')} content and abuse.`, answer: "cyberbullying" },
+            { round: 8, category: "Media, Social Media & Digital Citizenship", question: `There is a call for greater ${gap('transparency / obfuscation')} in how user data is collected.`, answer: "transparency" },
+            { round: 8, category: "Media, Social Media & Digital Citizenship", question: `The success of a post is often measured by its ${gap('engagement / length')}.`, answer: "engagement" },
+            { round: 8, category: "Media, Social Media & Digital Citizenship", question: `The study analysed social media ${gap('metrics / opinions')} to understand public opinion.`, answer: "metrics" },
+            { round: 8, category: "Media, Social Media & Digital Citizenship", question: `Sharing false information constitutes ${gap('misinformation / reporting')} and should be avoided.`, answer: "misinformation" },
+
+            // Round 9: Globalisation & Inequality
+            { round: 9, category: "Globalisation & Inequality", question: `The country's ${gap('GDP / income')} fell sharply during the recession.`, answer: "GDP" },
+            { round: 9, category: "Globalisation & Inequality", question: `The factory decided to save costs by ${gap('outsourcing / insourcing')} production to Asia.`, answer: "outsourcing" },
+            { round: 9, category: "Globalisation & Inequality", question: `There is a huge ${gap('disparity / balance')} in wealth between the richest and poorest nations.`, answer: "disparity" },
+            { round: 9, category: "Globalisation & Inequality", question: `Rapid ${gap('urbanisation / decentralisation')} puts a severe strain on city resources and infrastructure.`, answer: "urbanisation" },
+            { round: 9, category: "Globalisation & Inequality", question: `The spread of fast-food chains is an example of ${gap('cultural diffusion / trade dispute')}.`, answer: "cultural diffusion" },
+            { round: 9, category: "Globalisation & Inequality", question: `The rise of global ${gap('trade / tariffs')} has connected markets worldwide.`, answer: "trade" },
+            { round: 9, category: "Globalisation & Inequality", question: `The issue highlights the complex ${gap('socioeconomic / cultural')} divide in the capital.`, answer: "socioeconomic" },
+            { round: 9, category: "Globalisation & Inequality", question: `Investment in ${gap('infrastructure / buildings')} is essential for long-term economic growth.`, answer: "infrastructure" },
+            { round: 9, category: "Globalisation & Inequality", question: `The vast wealth is concentrated in the core, leaving the ${gap('periphery / centre')} underdeveloped.`, answer: "periphery" },
+            { round: 9, category: "Globalisation & Inequality", question: `Poor communities are the most ${gap('vulnerable / resistant')} to economic shocks.`, answer: "vulnerable" },
+            { round: 9, category: "Globalisation & Inequality", question: `The country relies on ${gap('remittance / income')} sent home by workers abroad.`, answer: "remittance" },
+            { round: 9, category: "Globalisation & Inequality", question: `We need ${gap('sustainable / temporary')} policies to ensure long-term development.`, answer: "sustainable" },
+
+            // Round 10: Science, Flight & Innovation
+            { round: 10, category: "Science, Flight & Innovation", question: `The wings generate ${gap('lift / thrust')} which keeps the aircraft in the air.`, answer: "lift" },
+            { round: 10, category: "Science, Flight & Innovation", question: `The plane experienced severe ${gap('turbulence / stability')} when flying over the mountains.`, answer: "turbulence" },
+            { round: 10, category: "Science, Flight & Innovation", question: `The pilot and co-pilot sit in the ${gap('cockpit / cabin')} of the airplane.`, answer: "cockpit" },
+            { round: 10, category: "Science, Flight & Innovation", question: `The engineers built a ${gap('prototype / model')} before starting mass production.`, answer: "prototype" },
+            { round: 10, category: "Science, Flight & Innovation", question: `The invention represents a major ${gap('breakthrough / failure')} in renewable energy technology.`, answer: "breakthrough" },
+            { round: 10, category: "Science, Flight & Innovation", question: `The missile followed a curved ${gap('trajectory / path')} before hitting the target.`, answer: "trajectory" },
+            { round: 10, category: "Science, Flight & Innovation", question: `Understanding ${gap('aerodynamics / mechanics')} is essential for designing efficient wings.`, answer: "aerodynamics" },
+            { round: 10, category: "Science, Flight & Innovation", question: `The rocket achieved a high ${gap('velocity / speed')} shortly after launch.`, answer: "velocity" },
+            { round: 10, category: "Science, Flight & Innovation", question: `The new engine provides superior ${gap('propulsion / friction')} compared to the old one.`, answer: "propulsion" },
+            { round: 10, category: "Science, Flight & Innovation", question: `Engineers constantly work through ${gap('iteration / repetition')} to refine the design.`, answer: "iteration" },
+            { round: 10, category: "Science, Flight & Innovation", question: `The conclusion must be based on ${gap('empirical / theoretical')} evidence and observation.`, answer: "empirical" },
+            { round: 10, category: "Science, Flight & Innovation", question: `The invention showed remarkable ${gap('ingenuity / compliance')} and originality.`, answer: "ingenuity" },
+
+            // Round 11: Health, Addiction & Wellbeing
+            { round: 11, category: "Health, Addiction & Wellbeing", question: `The treatment facility helps patients manage substance ${gap('dependency / relaxation')}.`, answer: "dependency" },
+            { round: 11, category: "Health, Addiction & Wellbeing", question: `He suffered severe ${gap('withdrawal / euphoria')} symptoms after quitting caffeine abruptly.`, answer: "withdrawal" },
+            { round: 11, category: "Health, Addiction & Wellbeing", question: `After six months of sobriety, she experienced a ${gap('relapse / recovery')} and sought help.`, answer: "relapse" },
+            { round: 11, category: "Health, Addiction & Wellbeing", question: `Family ${gap('counselling / diagnosis')} can be essential for overcoming mental health challenges.`, answer: "counselling" },
+            { round: 11, category: "Health, Addiction & Wellbeing", question: `The campaign aims to reduce the social ${gap('stigma / pride')} associated with addiction.`, answer: "stigma" },
+            { round: 11, category: "Health, Addiction & Wellbeing", question: `His friends organized an ${gap('intervention / persuasion')} to persuade him to seek treatment.`, answer: "intervention" },
+            { round: 11, category: "Health, Addiction & Wellbeing", question: `Many prefer a ${gap('holistic / specialized')} approach, treating the mind, body, and spirit.`, answer: "holistic" },
+            { round: 11, category: "Health, Addiction & Wellbeing", question: `Building mental ${gap('resilience / fragility')} helps people cope with stress and trauma.`, answer: "resilience" },
+            { round: 11, category: "Health, Addiction & Wellbeing", question: `The first step in recovery is often ${gap('detoxification / relaxation')} to clean the system.`, answer: "detoxification" },
+            { round: 11, category: "Health, Addiction & Wellbeing", question: `She missed work due to a minor seasonal ${gap('ailment / disease')}.`, answer: "ailment" },
+            { round: 11, category: "Health, Addiction & Wellbeing", question: `The doctor advises ${gap('preventative / emergency')} measures like regular exercise and healthy eating.`, answer: "preventative" },
+            { round: 11, category: "Health, Addiction & Wellbeing", question: `Cognitive behavioural ${gap('therapy / exercise')} is a common form of treatment.`, answer: "therapy" },
+
+            // Round 12: Leadership, Citizenship & Governance
+            { round: 12, category: "Leadership, Citizenship & Governance", question: `A strong leader must articulate a clear ${gap('vision / complaint')} for the future of the nation.`, answer: "vision" },
+            { round: 12, category: "Leadership, Citizenship & Governance", question: `The government must ensure full ${gap('accountability / secrecy')} to the public regarding its spending.`, answer: "accountability" },
+            { round: 12, category: "Leadership, Citizenship & Governance", question: `The party published its ${gap('manifesto / diary')} outlining its political promises.`, answer: "manifesto" },
+            { round: 12, category: "Leadership, Citizenship & Governance", question: `The ${gap('debate / agreement')} over the new trade deal lasted three hours in parliament.`, answer: "debate" },
+            { round: 12, category: "Leadership, Citizenship & Governance", question: `Volunteering is a crucial form of ${gap('civic action / entertainment')} and participation.`, answer: "civic action" },
+            { round: 12, category: "Leadership, Citizenship & Governance", question: `His powerful ${gap('rhetoric / finance')} moved the crowd to support his cause.`, answer: "rhetoric" },
+            { round: 12, category: "Leadership, Citizenship & Governance", question: `The new environmental ${gap('legislation / suggestion')} was passed unanimously by the committee.`, answer: "legislation" },
+            { round: 12, category: "Leadership, Citizenship & Governance", question: `Voters demand ${gap('transparency / complexity')} in all government dealings to prevent corruption.`, answer: "transparency" },
+            { round: 12, category: "Leadership, Citizenship & Governance", question: `The newspaper was criticized for its ${gap('partisan / objective')} reporting on the election.`, answer: "partisan" },
+            { round: 12, category: "Leadership, Citizenship & Governance", question: `The government received a strong ${gap('mandate / refusal')} from voters to reform the system.`, answer: "mandate" },
+            { round: 12, category: "Leadership, Citizenship & Governance", question: `The elected representative serves the needs of their ${gap('constituency / opponent')}.`, answer: "constituency" },
+            { round: 12, category: "Leadership, Citizenship & Governance", question: `The leader decided to ${gap('delegate / centralize')} authority to the local councils.`, answer: "delegate" },
+
+            // Round 13: Human Rights, Law & Justice
+            { round: 13, category: "Human Rights, Law & Justice", question: `Every citizen is guaranteed the right to ${gap('due process / swift verdict')} before trial.`, answer: "due process" },
+            { round: 13, category: "Human Rights, Law & Justice", question: `${gap('Discrimination / Inclusion')} based on gender or race is illegal in most democracies.`, answer: "Discrimination" },
+            { round: 13, category: "Human Rights, Law & Justice", question: `They sought ${gap('asylum / deportation')} in a neighbouring country after the coup.`, answer: "asylum" },
+            { round: 13, category: "Human Rights, Law & Justice", question: `The company faces significant ${gap('litigation / negotiation')} following the data breach.`, answer: "litigation" },
+            { round: 13, category: "Human Rights, Law & Justice", question: `A local ${gap('NGO / government')} is campaigning for better access to education for children.`, answer: "NGO" },
+            { round: 13, category: "Human Rights, Law & Justice", question: `Free speech is considered a ${gap('fundamental / specialized')} human right.`, answer: "fundamental" },
+            { round: 13, category: "Human Rights, Law & Justice", question: `The court has ${gap('jurisdiction / control')} over crimes committed within the state borders.`, answer: "jurisdiction" },
+            { round: 13, category: "Human Rights, Law & Justice", question: `The new ${gap('legislation / amendment')} aims to strengthen protections for whistleblowers.`, answer: "legislation" },
+            { round: 13, category: "Human Rights, Law & Justice", question: `The international body imposed ${gap('sanctions / rewards')} on the regime for human rights abuses.`, answer: "sanctions" },
+            { round: 13, category: "Human Rights, Law & Justice", question: `Torture constitutes a severe ${gap('violation / principle')} of human rights.`, answer: "violation" },
+            { round: 13, category: "Human Rights, Law & Justice", question: `The victim's lawyer filed a claim on behalf of the ${gap('plaintiff / defendant')}.`, answer: "plaintiff" },
+            { round: 13, category: "Human Rights, Law & Justice", question: `She spent her career in ${gap('advocacy / litigation')} for minority groups.`, answer: "advocacy" },
+
+            // Round 14: Censorship, Freedom of Expression & Media Ethics
+            { round: 14, category: "Censorship, Freedom of Expression & Media Ethics", question: `The government moved to ${gap('ban / publish')} all foreign news websites.`, answer: "ban" },
+            { round: 14, category: "Censorship, Freedom of Expression & Media Ethics", question: `The newspaper accused the regime of widespread ${gap('censorship / reporting')} of information.`, answer: "censorship" },
+            { round: 14, category: "Censorship, Freedom of Expression & Media Ethics", question: `The article showed a clear political ${gap('bias / objectivity')} against the opposition party.`, answer: "bias" },
+            { round: 14, category: "Censorship, Freedom of Expression & Media Ethics", question: `The final decision rests with the paper’s ${gap('editorial policy / staff')}.`, answer: "editorial policy" },
+            { round: 14, category: "Censorship, Freedom of Expression & Media Ethics", question: `The new law introduced stricter ${gap('regulation / freedom')} over online content.`, answer: "regulation" },
+            { round: 14, category: "Censorship, Freedom of Expression & Media Ethics", question: `The organization promotes ${gap('transparency / secrecy')} in media ownership and funding.`, answer: "transparency" },
+            { round: 14, category: "Censorship, Freedom of Expression & Media Ethics", question: `He threatened to sue the publication for ${gap('libel / truth')} after the defamatory article.`, answer: "libel" },
+            { round: 14, category: "Censorship, Freedom of Expression & Media Ethics", question: `The spread of ${gap('misinformation / consensus')} is a major threat to public trust.`, answer: "misinformation" },
+            { round: 14, category: "Censorship, Freedom of Expression & Media Ethics", question: `The journalist faced a complex ${gap('ethical dilemma / simple choice')} regarding protecting their source.`, answer: "ethical dilemma" },
+            { round: 14, category: "Censorship, Freedom of Expression & Media Ethics", question: `The new social media ${gap('platform / newspaper')} has millions of users worldwide.`, answer: "platform" },
+            { round: 14, category: "Censorship, Freedom of Expression & Media Ethics", question: `The report demanded ${gap('unrestricted / limited')} access to official government documents.`, answer: "unrestricted" },
+            { round: 14, category: "Censorship, Freedom of Expression & Media Ethics", question: `Reporters should be ${gap('accountable / excused')} for the accuracy of their facts.`, answer: "accountable" },
+
+            // Round 15: Peace, Conflict & Negotiation
+            { round: 15, category: "Peace, Conflict & Negotiation", question: `Both sides agreed to a temporary ${gap('ceasefire / bombardment')} to allow aid delivery.`, answer: "ceasefire" },
+            { round: 15, category: "Peace, Conflict & Negotiation", question: `The peace commission focused on ${gap('reconciliation / retaliation')} between the warring communities.`, answer: "reconciliation" },
+            { round: 15, category: "Peace, Conflict & Negotiation", question: `A neutral party was brought in for ${gap('mediation / litigation')} between the companies.`, answer: "mediation" },
+            { round: 15, category: "Peace, Conflict & Negotiation", question: `The UN imposed economic ${gap('sanctions / subsidies')} on the country in response to the invasion.`, answer: "sanctions" },
+            { round: 15, category: "Peace, Conflict & Negotiation", question: `The talks involved numerous ${gap('stakeholders / observers')}, including governments and NGOs.`, answer: "stakeholders" },
+            { round: 15, category: "Peace, Conflict & Negotiation", question: `The country maintained a ${gap('belligerent / neutral')} stance throughout the territorial dispute.`, answer: "belligerent" },
+            { round: 15, category: "Peace, Conflict & Negotiation", question: `The crisis required careful ${gap('diplomacy / aggression')} between the heads of state.`, answer: "diplomacy" },
+            { round: 15, category: "Peace, Conflict & Negotiation", question: `They worked towards a peaceful ${gap('resolution / escalation')} to the decade-long conflict.`, answer: "resolution" },
+            { round: 15, category: "Peace, Conflict & Negotiation", question: `The two nations signed a formal peace ${gap('treaty / declaration')} last month.`, answer: "treaty" },
+            { round: 15, category: "Peace, Conflict & Negotiation", question: `Finding a ${gap('compromise / victory')} requires both sides to give up something they want.`, answer: "compromise" },
+            { round: 15, category: "Peace, Conflict & Negotiation", question: `The union demanded third-party ${gap('arbitration / dispute')} to settle the wage dispute.`, answer: "arbitration" },
+            { round: 15, category: "Peace, Conflict & Negotiation", question: `They called on all groups to ${gap('de-escalate / intensify')} the situation immediately.`, answer: "de-escalate" },
+
+            // Round 16: Travel, Transport & Security
+            { round: 16, category: "Travel, Transport & Security", question: `You must present your ${gap('boarding pass / ticket')} before you can board the flight.`, answer: "boarding pass" },
+            { round: 16, category: "Travel, Transport & Security", question: `Please proceed immediately to ${gap('gate / terminal')} number 45 for your departure.`, answer: "gate" },
+            { round: 16, category: "Travel, Transport & Security", question: `All luggage must pass through ${gap('security screening / departure')} before entering the plane.`, answer: "security screening" },
+            { round: 16, category: "Travel, Transport & Security", question: `Due to fog, there will be a two-hour ${gap('delay / arrival')} on all morning flights.`, answer: "delay" },
+            { round: 16, category: "Travel, Transport & Security", question: `You will need a ${gap('visa / passport')} to travel to that country for more than 90 days.`, answer: "visa" },
+            { round: 16, category: "Travel, Transport & Security", question: `Make sure you declare all imported goods to ${gap('customs / immigration')} upon arrival.`, answer: "customs" },
+            { round: 16, category: "Travel, Transport & Security", question: `Our detailed ${gap('itinerary / plan')} includes every hotel and daily activity.`, answer: "itinerary" },
+            { round: 16, category: "Travel, Transport & Security", question: `We will ${gap('transit / stop')} in Dubai before continuing our journey to Sydney.`, answer: "transit" },
+            { round: 16, category: "Travel, Transport & Security", question: `Please report to the international ${gap('terminal / station')} for check-in.`, answer: "terminal" },
+            { round: 16, category: "Travel, Transport & Security", question: `After the long flight, I suffered from severe ${gap('jet lag / tiredness')} for three days.`, answer: "jet lag" },
+            { round: 16, category: "Travel, Transport & Security", question: `Do you have all the necessary ${gap('documentation / papers')} for entry into the country?`, answer: "documentation" },
+            { round: 16, category: "Travel, Transport & Security", question: `The package was marked as ${gap('hazardous / fragile')} and required special handling.`, answer: "hazardous" },
+
+            // Round 17: Environment & Sustainable Development
+            { round: 17, category: "Environment & Sustainable Development", question: `The new policy aims to reduce industrial carbon ${gap('emissions / pollution')}.`, answer: "emissions" },
+            { round: 17, category: "Environment & Sustainable Development", question: `Solar power is the most reliable ${gap('renewable / temporary')} energy source in the region.`, answer: "renewable" },
+            { round: 17, category: "Environment & Sustainable Development", question: `We calculate our individual carbon ${gap('footprint / size')} based on energy use.`, answer: "footprint" },
+            { round: 17, category: "Environment & Sustainable Development", question: `The company adopted a ${gap('circular economy / linear production')} approach to reduce waste to zero.`, answer: "circular economy" },
+            { round: 17, category: "Environment & Sustainable Development", question: `Protecting ${gap('biodiversity / unity')} is vital for the health of the planet's ecosystems.`, answer: "biodiversity" },
+            { round: 17, category: "Environment & Sustainable Development", question: `Over-fishing has led to the ${gap('depletion / increase')} of many fish stocks.`, answer: "depletion" },
+            { round: 17, category: "Environment & Sustainable Development", question: `The group campaigns for ${gap('conservation / development')} of the old-growth forest.`, answer: "conservation" },
+            { round: 17, category: "Environment & Sustainable Development", question: `Is hydro power a ${gap('viable / possible')} long-term energy solution for all countries?`, answer: "viable" },
+            { round: 17, category: "Environment & Sustainable Development", question: `Scientists agree that ${gap('climate change / solar activity')} poses the biggest threat to humanity.`, answer: "climate change" },
+            { round: 17, category: "Environment & Sustainable Development", question: `We must ${gap('mitigate / increase')} the effects of pollution through stricter controls.`, answer: "mitigate" },
+            { round: 17, category: "Environment & Sustainable Development", question: `Illegal mining causes severe land ${gap('degradation / improvement')}.`, answer: "degradation" },
+            { round: 17, category: "Environment & Sustainable Development", question: `The region's ${gap('ecology / geography')} has been irreparably harmed by toxic dumping.`, answer: "ecology" },
+
+            // Round 18: Critical Thinking & Argumentation
+            { round: 18, category: "Critical Thinking & Argumentation", question: `She presented a strong ${gap('counterargument / assertion')} against the proposed spending cuts.`, answer: "counterargument" },
+            { round: 18, category: "Critical Thinking & Argumentation", question: `The study was discounted due to clear political ${gap('bias / nuance')} in its methodology.`, answer: "bias" },
+            { round: 18, category: "Critical Thinking & Argumentation", question: `You must only cite sources that are ${gap('credible / biased')} and well-researched.`, answer: "credible" },
+            { round: 18, category: "Critical Thinking & Argumentation", question: `The politician used a logical ${gap('assertion / fallacy')} to explain his policy choice.`, answer: "assertion" },
+            { round: 18, category: "Critical Thinking & Argumentation", question: `It is important to understand the ${gap('premise / conclusion')} of the argument before refuting it.`, answer: "premise" },
+            { round: 18, category: "Critical Thinking & Argumentation", question: `The journalist was criticized for ignoring the ${gap('nuance / simplicity')} of the complex situation.`, answer: "nuance" },
+            { round: 18, category: "Critical Thinking & Argumentation", question: `The lawyer tried to expose the ${gap('fallacy / logic')} in the witness's testimony.`, answer: "fallacy" },
+            { round: 18, category: "Critical Thinking & Argumentation", question: `The speaker used ${gap('deductive / subjective')} reasoning to support his conclusion with evidence.`, answer: "deductive" },
+            { round: 18, category: "Critical Thinking & Argumentation", question: `The professor challenged the student to ${gap('refute / accept')} the opposing theory.`, answer: "refute" },
+            { round: 18, category: "Critical Thinking & Argumentation", question: `The interpretation of the poem is highly ${gap('subjective / objective')} and open to debate.`, answer: "subjective" },
+            { round: 18, category: "Critical Thinking & Argumentation", question: `Scientific reporting requires total ${gap('objectivity / bias')} in presenting findings.`, answer: "objectivity" },
+            { round: 18, category: "Critical Thinking & Argumentation", question: `The core ${gap('logical / opinion')} of the argument was flawed from the beginning.`, answer: "logical" },
+        ];
+
+
+        // --- Game State Variables ---
+        let teamScores = Array(NUM_TEAMS).fill(0);
+        let currentQuestionIndex = -1;
+        let currentTeamIndex = 0;
+        let roundNumber = 1;
+        let questionNumber = 0;
+
+        // --- DOM Elements (Declared but assigned inside DOMContentLoaded) ---
+        let monstersContainer;
+        let questionDisplay;
+        let answerDisplay;
+        let nextButton;
+        let revealAnswerButton;
+        let hearWordButton;
+        let roundDisplay;
+        let questionNumberDisplay;
+        let currentTeamNameDisplay;
+        let thankYouSound;
+        let ohNoSound;
+
+
+        // --- Functions ---
+
+        /**
+         * Plays a sound (MP3s) for scoring.
+         */
+        function playSound(soundElement) {
+            if (soundElement) {
+                soundElement.currentTime = 0;
+                soundElement.play().catch(e => console.error("Audio playback failed (usually requires user interaction):", e));
+            } else {
+                console.warn("Sound element is not available. Check your audio file paths (thankyou.mp3 and ohno.mp3).");
+            }
+        }
+
+        /**
+         * Generates the HTML for all monster cards.
+         */
+        function initializeMonsters() {
+            monstersContainer.innerHTML = '';
+            for (let i = 0; i < NUM_TEAMS; i++) {
+                const teamId = i + 1;
+                const monsterCard = document.createElement('div');
+                monsterCard.className = 'monster-card';
+                monsterCard.id = `team-card-${teamId}`;
+
+                if (i === 0) {
+                    monsterCard.classList.add('current-team');
+                }
+
+                monsterCard.innerHTML = `
+                    <h2>Team ${teamId}</h2>
+                    <img id="monster-${teamId}" class="monster-image" src="${MONSTER_IMAGES[i]}" alt="Monster ${teamId}" style="width: ${INITIAL_SIZE}px;">
+                    <div class="score-buttons">
+                        <button class="plus-btn" onclick="updateScore(${i}, 1)">+</button>
+                        <button class="minus-btn" onclick="updateScore(${i}, -1)">-</button>
+                    </div>
+                `;
+                monstersContainer.appendChild(monsterCard);
+            }
+        }
+
+        /**
+         * Updates the score, monster size, and switches to the next team.
+         */
+        function updateScore(teamIndex, change) {
+            if (teamIndex !== currentTeamIndex) {
+                 alert(`It's Team ${currentTeamIndex + 1}'s turn!`);
+                 return;
+            }
+
+            // Play the correct sound effect (MP3s)
+            if (change === 1) {
+                playSound(thankYouSound);
+            } else if (change === -1) {
+                playSound(ohNoSound);
+            }
+
+            teamScores[teamIndex] = Math.max(0, teamScores[teamIndex] + change);
+            const newSize = INITIAL_SIZE + (teamScores[teamIndex] * SIZE_INCREMENT);
+            const monsterImage = document.getElementById(`monster-${teamIndex + 1}`);
+            monsterImage.style.width = `${newSize}px`;
+
+            advanceTurn();
+        }
+
+        /**
+         * Advances the turn to the next team.
+         */
+        function advanceTurn() {
+            document.getElementById(`team-card-${currentTeamIndex + 1}`).classList.remove('current-team');
+            currentTeamIndex = (currentTeamIndex + 1) % NUM_TEAMS;
+            document.getElementById(`team-card-${currentTeamIndex + 1}`).classList.add('current-team');
+            currentTeamNameDisplay.innerHTML = `Current Team: <strong>Team ${currentTeamIndex + 1}</strong>`;
+        }
+
+        /**
+         * Advances to the next question and updates the display.
+         */
+        function nextQuestion() {
+            synth.cancel();
+            answerDisplay.style.display = 'none';
+            answerDisplay.textContent = '';
+            revealAnswerButton.disabled = false;
+
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex >= TOTAL_QUESTIONS) {
+                // Game Over message with definitive spacing fix
+                questionDisplay.innerHTML = `
+                    <span class="highlight">🎉 GAME OVER!</span>&nbsp;
+                    <a href='#' onclick='displayResults()' style='color:#4a235a; text-decoration:underline;'>CLICK HERE</a>&nbsp;
+                    for the final results! 🎉
+                `;
+                nextButton.disabled = true;
+                revealAnswerButton.disabled = true;
+                hearWordButton.disabled = true;
+                return;
+            }
+
+            const currentQ = QUESTIONS[currentQuestionIndex];
+            const currentRoundQuestionNumber = (currentQuestionIndex % QUESTIONS_PER_ROUND) + 1;
+            
+            if (currentRoundQuestionNumber === 1 && currentQuestionIndex !== 0) {
+                 roundNumber++;
+            }
+            questionNumber = currentRoundQuestionNumber;
+
+            // Set the answer word for the voice reader
+            currentAnswerWord = currentQ.answer;
+
+            // Display the question (without the type prefix)
+            questionDisplay.innerHTML = currentQ.question;
+            answerDisplay.dataset.answer = currentQ.answer;
+
+            // Display current round info - including the new category name
+            roundDisplay.textContent = `Round ${roundNumber}: ${currentQ.category}`;
+            questionNumberDisplay.textContent = `Question ${questionNumber} / ${QUESTIONS_PER_ROUND}`;
+        }
+
+        /**
+         * Reveals the answer for the current question.
+         */
+        function revealAnswer() {
+            if (currentQuestionIndex === -1 || currentQuestionIndex >= TOTAL_QUESTIONS) {
+                return;
+            }
+            answerDisplay.textContent = `Answer: ${answerDisplay.dataset.answer}`;
+            answerDisplay.style.display = 'block';
+            revealAnswerButton.disabled = true;
+        }
+
+        /**
+         * Displays the final results/winners.
+         */
+        function displayResults() {
+            let results = teamScores.map((score, index) => ({ team: index + 1, score: score }));
+            results.sort((a, b) => b.score - a.score);
+
+            let resultHTML = `
+                <h2>Final Game Results! 🏆</h2>
+                <ol>
+                    ${results.map(r => `<li><strong>Team ${r.team}</strong> (Score: ${r.score} - Final Size: ${INITIAL_SIZE + (r.score * SIZE_INCREMENT)}px)</li>`).join('')}
+                </ol>
+                <p>Congratulations to <strong>Team ${results[0].team}</strong>!</p>
+            `;
+
+            document.body.innerHTML = `
+                <style>
+                    body { background-color: #2c3e50; color: white; text-align: center; justify-content: center; }
+                    h2 { color: gold; font-size: 3em; }
+                    ol { display: inline-block; text-align: left; font-size: 1.8em; padding-left: 0; list-style-position: inside; }
+                    li { margin-bottom: 10px; }
+                    p { font-size: 2em; color: #2ecc71; font-weight: bold; }
+                    footer { border-color: white; color: white; }
+                </style>
+                <header><h1>Monster Feeding Game - Results</h1></header>
+                <main>${resultHTML}</main>
+                <footer><p>🎃🧙 Created by Panagiotis Domvros, English and Drama Teacher, All Rights Reserved 🧙🎃</p></footer>
+            `;
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Assign DOM elements AFTER the HTML content has fully loaded
+            monstersContainer = document.getElementById('monsters-container');
+            questionDisplay = document.getElementById('current-question');
+            answerDisplay = document.getElementById('answer-display');
+            nextButton = document.getElementById('next-button');
+            revealAnswerButton = document.getElementById('reveal-answer-button');
+            hearWordButton = document.getElementById('hear-word-button');
+            roundDisplay = document.getElementById('round-display');
+            questionNumberDisplay = document.getElementById('question-display');
+            currentTeamNameDisplay = document.getElementById('current-team-name');
+            
+            // Assign AUDIO elements
+            thankYouSound = document.getElementById('thankYouSound');
+            ohNoSound = document.getElementById('ohNoSound');
+
+            // Set up event listeners 
+            nextButton.addEventListener('click', nextQuestion);
+            revealAnswerButton.addEventListener('click', revealAnswer);
+            hearWordButton.addEventListener('click', readQuestion); 
+
+            if (MONSTER_IMAGES.length < NUM_TEAMS) {
+                console.error("Error: Not enough monster images for all teams.");
+            }
+            if (QUESTIONS.length < TOTAL_QUESTIONS) {
+                console.error(`Error: Not enough questions. Expected ${TOTAL_QUESTIONS}, found ${QUESTIONS.length}.`);
+                alert(`WARNING: Question bank is too small! Expected ${TOTAL_QUESTIONS} questions but only found ${QUESTIONS.length}. The game will end early.`);
+            }
+
+            initializeMonsters();
+            questionDisplay.innerHTML = "Click 'Next Question' to start the game!";
+            revealAnswerButton.disabled = true;
+        });
+    </script>
+</body>
+</html>
